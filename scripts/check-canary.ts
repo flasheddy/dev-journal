@@ -33,6 +33,7 @@ try {
   cpSync(dist, join(temporary, 'dist'), { recursive: true });
   cpSync(blog, join(temporary, 'src/content/blog'), { recursive: true });
   cpSync(projects, join(temporary, 'src/content/projects'), { recursive: true });
+  cpSync(join(root, 'src/data'), join(temporary, 'src/data'), { recursive: true });
 
   const valid = runChecker();
   if (valid.status !== 0) {

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { buildTagMap, loadPosts, loadProjects, type Reporter } from './content';
 import { assertContains, assertFile, readText, rel, walk } from './files';
+import { checkRadarSnapshot } from './radar';
 import { checkSecrets } from './secrets';
 import { checkTrackedArtifacts } from './tracked';
 
@@ -23,6 +24,10 @@ export function checkSource(root: string, fail: Reporter): { posts: number; tags
     'src/pages/blog/[...slug].astro',
     'src/pages/tags/index.astro',
     'src/pages/tags/[tag].astro',
+    'src/pages/radar/index.astro',
+    'src/components/EventCard.astro',
+    'src/lib/radar.ts',
+    'src/data/events.json',
     'src/styles/site.css',
     'src/scripts/main.ts',
     'src/scripts/features/ask-journal.ts',
@@ -31,6 +36,7 @@ export function checkSource(root: string, fail: Reporter): { posts: number; tags
     'src/scripts/features/theme.ts',
     'src/scripts/features/content-enhancements.ts',
     'src/scripts/features/filters.ts',
+    'src/scripts/features/radar-filters.ts',
     'src/scripts/features/reading-progress.ts',
     'src/scripts/features/toc.ts',
     'public/CNAME',
@@ -98,6 +104,7 @@ export function checkSource(root: string, fail: Reporter): { posts: number; tags
     (path) => rel(root, path),
   );
   const tags = buildTagMap(posts, fail);
+  checkRadarSnapshot(root, fail);
 
   const pinned = posts.find((post) => post.slug === 'offline-visual-verification');
   if (!pinned) {
@@ -112,7 +119,7 @@ export function checkSource(root: string, fail: Reporter): { posts: number; tags
     }
   }
 
-  const routes = new Set<string>(['/', '/blog/', '/tags/']);
+  const routes = new Set<string>(['/', '/blog/', '/tags/', '/radar/']);
   for (const post of posts) routes.add(`/blog/${post.slug}/`);
   for (const slug of tags.keys()) routes.add(`/tags/${slug}/`);
 

@@ -3,6 +3,7 @@ import { extname, join } from 'node:path';
 import { validateAiCorpus, validateSearchIndex, type ExpectedSearchItem } from './artifacts';
 import { buildTagMap, loadPosts, loadProjects, type Reporter } from './content';
 import { readText, rel, walk } from './files';
+import { checkRadarSnapshot } from './radar';
 import { isRecord } from './util';
 
 const SITE_URL = 'https://hech.dev';
@@ -172,17 +173,36 @@ export function checkBuilt(root: string, fail: Reporter): { pages: number } {
     })),
   ];
   const tags = buildTagMap(published, fail);
+  checkRadarSnapshot(root, fail);
   const requiredPages = [
     'index.html',
     '404.html',
     'blog/index.html',
     'tags/index.html',
+    'radar/index.html',
     ...published.map((post) => `blog/${post.slug}/index.html`),
     ...[...tags.keys()].map((slug) => `tags/${slug}/index.html`),
   ];
 
   for (const page of requiredPages) {
     if (!existsSync(join(root, 'dist', page))) fail(`built page is missing: dist/${page}`);
+  }
+
+  const radarPage = 'dist/radar/index.html';
+  if (existsSync(join(root, radarPage))) {
+    const radarHtml = readText(root, radarPage);
+    for (const marker of [
+      'data-radar-count',
+      'data-radar-filter',
+      'data-radar-list',
+      'data-radar-empty',
+      'data-radar-source',
+      'data-radar-scope',
+      'data-radar-topic',
+      'data-radar-event',
+    ]) {
+      if (!radarHtml.includes(marker)) fail(`${radarPage}: missing ${marker}`);
+    }
   }
 
   if (!existsSync(join(root, 'dist/sitemap-index.xml'))) {
@@ -375,12 +395,17 @@ export function checkBuilt(root: string, fail: Reporter): { pages: number } {
   }
 
   const home = readText(root, 'dist/index.html');
-  for (const text of ['Hi, I’m Chen.', 'Latest articles', 'Selected projects']) {
+  for (const text of [
+    'Hi, I’m Chen.',
+    'Latest articles',
+    'Selected projects',
+    'Tech Event Radar',
+  ]) {
     if (!home.includes(text)) fail(`home page is missing: ${text}`);
   }
   for (const url of [
     'https://github.com/flasheddy/price-drop-monitor',
-    'https://github.com/flasheddy/event-aggregation-pipeline',
+    'https://github.com/flasheddy/tech-event-radar',
   ]) {
     if (!home.includes(url)) fail(`home page is missing project URL: ${url}`);
   }

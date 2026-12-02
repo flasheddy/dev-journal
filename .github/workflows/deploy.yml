@@ -3,6 +3,9 @@ name: Deploy Astro site to Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Monday at 15:00 UTC, ~2 hours after tech-event-radar refreshes at 13:00 UTC.
+    - cron: '0 15 * * 1'
   workflow_dispatch:
 
 permissions:

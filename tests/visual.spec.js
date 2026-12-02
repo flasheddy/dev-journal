@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 const CORE_PAGES = [
   { name: 'home', path: '/' },
   { name: 'blog', path: '/blog/' },
+  { name: 'radar', path: '/radar/' },
   { name: 'article', path: '/blog/offline-visual-verification/' },
   { name: 'article-dual-harness', path: '/blog/dual-harness-engineering/' },
   { name: 'tags', path: '/tags/' },
@@ -155,15 +156,72 @@ test.describe('core page rendering health', () => {
     const cards = page.locator('.project-card');
     await expect(cards).toHaveCount(2);
 
-    await page.locator('[data-project-filter] [data-filter-tag="selectolax"]').click();
+    const radarCard = cards.filter({ hasText: 'Tech Event Radar' });
+    await expect(radarCard).toHaveAttribute('data-tags', 'python,pydantic,json-schema,docker');
+    await expect(radarCard.locator('.tech-list li')).toHaveText([
+      'Python',
+      'Pydantic',
+      'JSON Schema',
+      'Docker',
+    ]);
+    await expect(radarCard.locator('.project-link')).toHaveAttribute(
+      'href',
+      'https://github.com/flasheddy/tech-event-radar',
+    );
+
+    await page.locator('[data-project-filter] [data-filter-tag="docker"]').click();
 
     const visibleCards = page.locator('.project-card:not([hidden])');
     await expect(visibleCards).toHaveCount(1);
-    await expect(visibleCards.first()).toContainText('Event Aggregation Pipeline');
+    await expect(visibleCards.first()).toContainText('Tech Event Radar');
+    await expect(page.locator('[data-project-filter] [data-filter-tag="selectolax"]')).toHaveCount(
+      0,
+    );
 
     await page.locator('[data-project-filter] [data-filter-tag="all"]').click();
 
     await expect(page.locator('.project-card:not([hidden])')).toHaveCount(2);
+  });
+
+  test('radar defaults to online and hybrid events and reveals all', async ({ page }) => {
+    await page.goto('/radar/');
+
+    const visibleCards = page.locator('.event-card:not([hidden])');
+    const initialCount = await visibleCards.count();
+    expect(initialCount).toBeGreaterThan(0);
+
+    for (const card of await visibleCards.all()) {
+      const online = await card.getAttribute('data-online');
+      const format = await card.getAttribute('data-format');
+      expect(online === 'true' || format === 'hybrid').toBe(true);
+    }
+
+    await page.locator('[data-radar-scope="all"]').click();
+    await expect(page.locator('[data-radar-scope="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.locator('.event-card[data-format="in-person"]:not([hidden])').first(),
+    ).toBeVisible();
+  });
+
+  test('radar filters events by topic', async ({ page }) => {
+    await page.goto('/radar/');
+
+    await page.locator('[data-radar-topic="ai-agents"]').click();
+    await expect(page.locator('[data-radar-topic="ai-agents"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const visibleCards = page.locator('.event-card:not([hidden])');
+    const visibleCount = await visibleCards.count();
+    expect(visibleCount).toBeGreaterThan(0);
+
+    for (const card of await visibleCards.all()) {
+      const topics = (await card.getAttribute('data-topics'))?.split(',') ?? [];
+      expect(topics).toContain('ai-agents');
+    }
+
+    await expect(page.locator('[data-radar-count]')).toHaveText(/^\d+ events?$/);
   });
 
   test('command palette searches and restores focus', async ({ page }) => {

@@ -14,6 +14,7 @@ import {
 import { initContentEnhancements } from './features/content-enhancements';
 import { initFilters } from './features/filters';
 import { cleanupGlobalKeyboard, initGlobalKeyboard } from './features/global-keyboard';
+import { initRadarFilters } from './features/radar-filters';
 import { cleanupReadingProgress, initReadingProgress } from './features/reading-progress';
 import { applyThemeFromStorage, initTheme, readStoredTheme, toggleTheme } from './features/theme';
 import { cleanupTocScrollSpy, initTocScrollSpy } from './features/toc';
@@ -23,6 +24,7 @@ function setup(): void {
   initTheme();
   initContentEnhancements();
   initFilters();
+  initRadarFilters();
   initCommandPalette({
     onAsk: openAskJournal,
     onBeforeOpen: () => closeAskJournal(false),

@@ -1,0 +1,73 @@
+---
+import {
+  formatRadarDate,
+  radarTopicLabel,
+  radarTopicSlug,
+  type RadarEvent,
+} from '../lib/radar';
+
+interface Props {
+  event: RadarEvent;
+  hidden?: boolean;
+}
+
+const { event, hidden = false } = Astro.props;
+const topicSlugs = event.topics.map(radarTopicSlug).filter(Boolean);
+const venueName =
+  event.venue_name && event.venue_name.toLowerCase() !== 'online' ? event.venue_name : undefined;
+const addressIsRedundant =
+  event.address && venueName
+    ? event.address === venueName || event.address.startsWith(`${venueName},`)
+    : false;
+const address =
+  event.address && event.address.toLowerCase() !== 'online' && !addressIsRedundant
+    ? event.address
+    : undefined;
+const venue = venueName && address ? `${venueName} · ${address}` : (venueName ?? address ?? '');
+const formatLabel = event.is_online
+  ? 'Online'
+  : event.format === 'hybrid'
+    ? 'Hybrid'
+    : event.format === 'in-person'
+      ? 'In person'
+      : event.format.charAt(0).toUpperCase() + event.format.slice(1);
+---
+
+<article
+  class="event-card"
+  data-radar-event
+  data-topics={topicSlugs.join(',')}
+  data-format={event.format}
+  data-online={String(event.is_online)}
+  hidden={hidden}
+>
+  <div class="event-card__header">
+    <h2 class="event-card__title">
+      <a
+        class="event-card__link external-link"
+        href={event.source_url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {event.title} <span aria-hidden="true">↗</span>
+      </a>
+    </h2>
+    <span class="event-card__status">{formatLabel}</span>
+  </div>
+  <p class="event-card__meta">
+    <time datetime={event.start}>{formatRadarDate(event.start)}</time>
+    {venue && <span aria-hidden="true">·</span>}
+    {venue && <span>{venue}</span>}
+  </p>
+  {
+    event.topics.length > 0 && (
+      <ul class="tag-list event-card__topics" aria-label={`${event.title} topics`}>
+        {event.topics.map((topic) => (
+          <li>
+            <span class="tag">{radarTopicLabel(topic)}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>

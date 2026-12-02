@@ -1,0 +1,86 @@
+---
+import EventCard from '../../components/EventCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatRadarDate,
+  loadRadarEvents,
+  RADAR_TOPICS,
+  selectRadarEvents,
+} from '../../lib/radar';
+import { site } from '../../lib/site';
+
+export const prerender = true;
+
+const { events, generatedAt, source } = await loadRadarEvents();
+const defaultEvents = selectRadarEvents(events, { scope: 'online-hybrid', topic: 'all' });
+const visibleIds = new Set(defaultEvents.map((event) => event.id));
+const countLabel = `${defaultEvents.length} ${defaultEvents.length === 1 ? 'event' : 'events'}`;
+---
+
+<BaseLayout title={site.radar.title} description={site.radar.description}>
+  <section class="archive shell radar" aria-labelledby="radar-title">
+    <header class="page-heading page-heading--archive">
+      <p class="page-heading__context">{site.radar.context}</p>
+      <h1 id="radar-title">{site.radar.title}</h1>
+      <div class="page-heading__subrow">
+        <p class="page-heading__description">{site.radar.description}</p>
+        <p class="archive-count" data-radar-count aria-live="polite">{countLabel}</p>
+      </div>
+      <p class="radar-source" data-radar-source={source}>
+        {source === 'remote' ? 'Live snapshot' : 'Cached snapshot'}
+        <span aria-hidden="true">·</span>
+        Updated <time datetime={generatedAt}>{formatRadarDate(generatedAt)}</time>
+      </p>
+      <div class="radar-filter" data-radar-filter role="group" aria-label="Filter events">
+        <div class="radar-filter__group" role="group" aria-label="Event format">
+          <span class="radar-filter__label">Format</span>
+          <button
+            class="topic-filter__pill is-active"
+            type="button"
+            data-radar-scope="online-hybrid"
+            aria-pressed="true"
+          >
+            Online + hybrid
+          </button>
+          <button
+            class="topic-filter__pill"
+            type="button"
+            data-radar-scope="all"
+            aria-pressed="false"
+          >
+            All events
+          </button>
+        </div>
+        <div class="radar-filter__group" role="group" aria-label="Event topic">
+          <span class="radar-filter__label">Topic</span>
+          <button
+            class="topic-filter__pill is-active"
+            type="button"
+            data-radar-topic="all"
+            aria-pressed="true"
+          >
+            All topics
+          </button>
+          {
+            RADAR_TOPICS.map((topic) => (
+              <button
+                class="topic-filter__pill"
+                type="button"
+                data-radar-topic={topic.slug}
+                aria-pressed="false"
+              >
+                {topic.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+    <div class="radar-list" data-radar-list>
+      {events.map((event) => <EventCard event={event} hidden={!visibleIds.has(event.id)} />)}
+      <p class="empty-state" data-radar-empty hidden={defaultEvents.length > 0}>
+        No events match these filters.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -36,7 +36,7 @@ export default defineConfig({
   webServer: {
     // Keep the dev server in the foreground; Astro 7 may otherwise background it
     // when Playwright launches it from an agent environment.
-    command: `PORT=${PORT} bun run dev --ignore-lock`,
+    command: `RADAR_SNAPSHOT=1 PORT=${PORT} bun run dev --ignore-lock`,
     url: BASE,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

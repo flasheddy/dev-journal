@@ -13,6 +13,11 @@ export const site = {
       external: false,
     },
     {
+      label: 'Radar',
+      href: '/radar/',
+      external: false,
+    },
+    {
       label: 'Dotfiles',
       href: 'https://github.com/flasheddy/dotfiles',
       external: true,
@@ -37,6 +42,11 @@ export const site = {
     title: 'Tags',
     description: 'Topics collected across the journal.',
     context: 'Browse by topic',
+  },
+  radar: {
+    title: 'Radar',
+    description: 'Online, hybrid, and in-person technology events worth tracking.',
+    context: 'Tech event radar',
   },
   projects: {
     title: 'Selected projects',

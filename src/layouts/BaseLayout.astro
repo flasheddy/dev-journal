@@ -28,7 +28,8 @@ const feedUrl = new URL('/rss.xml', baseUrl).href;
 const ogImageUrl = new URL(ogImage, baseUrl).href;
 const jsonLdMarkup = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 const isNavActive = (href: string) =>
-  href === '/blog/' && (pathname.startsWith('/blog/') || pathname.startsWith('/tags/'));
+  (href === '/blog/' && (pathname.startsWith('/blog/') || pathname.startsWith('/tags/'))) ||
+  (href === '/radar/' && pathname.startsWith('/radar/'));
 ---
 
 <!doctype html>

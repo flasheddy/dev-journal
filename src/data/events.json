@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-02T00:00:00Z",
+  "events": [
+    {
+      "id": "snapshot:change-data-capture-showcase",
+      "title": "Change Data Capture Showcase",
+      "start": "2026-12-03T00:00:00-08:00",
+      "source_url": "https://debezium.io",
+      "topics": ["data-engineering"],
+      "format": "online",
+      "is_online": true,
+      "venue_name": "Online",
+      "address": "Online"
+    },
+    {
+      "id": "snapshot:backend-systems-livestream",
+      "title": "Backend Systems Livestream",
+      "start": "2026-12-04T00:00:00-08:00",
+      "source_url": "https://jakartaone.jakarta.ee/jakartaone-livestream-2026/",
+      "topics": ["backend-systems"],
+      "format": "online",
+      "is_online": true
+    },
+    {
+      "id": "snapshot:agentic-ai-december-talks",
+      "title": "Agentic AI December Talks",
+      "start": "2026-12-05T00:00:00-08:00",
+      "source_url": "https://luma.com/aaif-seattle",
+      "topics": ["ai-agents"],
+      "format": "in_person",
+      "is_online": false,
+      "venue_name": "Washington, DC",
+      "address": "Washington, DC, USA"
+    },
+    {
+      "id": "snapshot:api-platform-conference-paris",
+      "title": "API Platform Conference Paris",
+      "start": "2026-12-09T00:00:00+01:00",
+      "source_url": "https://www.apidays.global/paris",
+      "topics": ["backend-systems"],
+      "format": "in_person",
+      "is_online": false,
+      "venue_name": "Paris",
+      "address": "Paris, France"
+    },
+    {
+      "id": "snapshot:hybrid-data-platforms-roundtable",
+      "title": "Hybrid Data Platforms Roundtable",
+      "start": "2026-12-11T00:00:00+01:00",
+      "source_url": "https://example.com/events/hybrid-data-platforms-roundtable",
+      "topics": ["data-engineering", "ai-agents"],
+      "format": "hybrid",
+      "is_online": false,
+      "venue_name": "Berlin",
+      "address": "Berlin, Germany"
+    }
+  ]
+}

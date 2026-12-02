@@ -57,13 +57,16 @@ Run `just --list` for the remaining recipes.
 ## Configuration
 
 - `PUBLIC_ASK_ENDPOINT`: optional build-time URL for live Ask Journal synthesis. Without it, Ask Journal stays static and shows ranked passages only.
+- `RADAR_LIVE`: set to `1` to fetch the Tech Event Radar feed during `astro dev`. Production builds fetch it by default.
+- `RADAR_SNAPSHOT`: set to `1` to force the checked-in `src/data/events.json` fallback for builds or tests.
 - `CHROMIUM_PATH`: Chromium binary for `just visual`.
 
 ## Project layout
 
 - `src/content/`: Markdown posts and projects.
+- `src/data/events.json`: checked-in Tech Event Radar fallback snapshot.
 - `src/content.config.ts`: content schemas.
-- `src/lib/`: pure route, tag, date, search, and reading-time helpers.
+- `src/lib/`: route, tag, date, search, reading-time, and radar helpers.
 - `src/pages/`: static pages and generated JSON, RSS, and OG endpoints.
 - `src/scripts/`: client entry point and feature modules.
 - `src/styles/site.css`: Catppuccin Mocha/Latte design system.

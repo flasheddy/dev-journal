@@ -403,10 +403,7 @@ export function checkBuilt(root: string, fail: Reporter): { pages: number } {
   ]) {
     if (!home.includes(text)) fail(`home page is missing: ${text}`);
   }
-  for (const url of [
-    'https://github.com/flasheddy/price-drop-monitor',
-    'https://github.com/flasheddy/tech-event-radar',
-  ]) {
+  for (const url of ['https://github.com/flasheddy/tech-event-radar']) {
     if (!home.includes(url)) fail(`home page is missing project URL: ${url}`);
   }
   if (!home.includes('Built with Astro.')) fail('footer must say Built with Astro.');

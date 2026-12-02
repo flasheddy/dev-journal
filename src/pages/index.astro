@@ -47,7 +47,7 @@ const projectTags = [...projectTagCounts.values()].sort(
         <h2 id="project-title">{site.projects.title}</h2>
         <span class="section-rule" aria-hidden="true"></span>
         {
-          projectTags.length > 0 && (
+          projects.length > 2 && projectTags.length > 0 && (
             <div
               class="project-filter"
               role="group"

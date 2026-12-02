@@ -150,36 +150,37 @@ test.describe('core page rendering health', () => {
     await expect.poll(() => page.locator('.post-item:not([hidden])').count()).toBe(initialCount);
   });
 
-  test('filters projects by technology', async ({ page }) => {
+  test('renders the two selected projects in order without a filter bar', async ({ page }) => {
     await page.goto('/');
 
     const cards = page.locator('.project-card');
     await expect(cards).toHaveCount(2);
+    await expect(cards.locator('h3')).toHaveText(['Tech Event Radar', 'Doc Corpus']);
 
-    const radarCard = cards.filter({ hasText: 'Tech Event Radar' });
-    await expect(radarCard).toHaveAttribute('data-tags', 'python,pydantic,json-schema,docker');
-    await expect(radarCard.locator('.tech-list li')).toHaveText([
-      'Python',
-      'Pydantic',
-      'JSON Schema',
-      'Docker',
-    ]);
-    await expect(radarCard.locator('.project-link')).toHaveAttribute(
-      'href',
-      'https://github.com/flasheddy/tech-event-radar',
-    );
+    const projects = [
+      {
+        title: 'Tech Event Radar',
+        tags: 'python,pydantic,json-schema,docker',
+        tech: ['Python', 'Pydantic', 'JSON Schema', 'Docker'],
+        url: 'https://github.com/flasheddy/tech-event-radar',
+      },
+      {
+        title: 'Doc Corpus',
+        tags: 'python,asyncio,duckdb,sqlite',
+        tech: ['Python', 'Asyncio', 'DuckDB', 'SQLite'],
+        url: 'https://github.com/flasheddy/doc-corpus',
+      },
+    ];
 
-    await page.locator('[data-project-filter] [data-filter-tag="docker"]').click();
+    for (const project of projects) {
+      const card = cards.filter({ hasText: project.title });
+      await expect(card).toHaveCount(1);
+      await expect(card).toHaveAttribute('data-tags', project.tags);
+      await expect(card.locator('.tech-list li')).toHaveText(project.tech);
+      await expect(card.locator('.project-link')).toHaveAttribute('href', project.url);
+    }
 
-    const visibleCards = page.locator('.project-card:not([hidden])');
-    await expect(visibleCards).toHaveCount(1);
-    await expect(visibleCards.first()).toContainText('Tech Event Radar');
-    await expect(page.locator('[data-project-filter] [data-filter-tag="selectolax"]')).toHaveCount(
-      0,
-    );
-
-    await page.locator('[data-project-filter] [data-filter-tag="all"]').click();
-
+    await expect(page.locator('[data-project-filter]')).toHaveCount(0);
     await expect(page.locator('.project-card:not([hidden])')).toHaveCount(2);
   });
 

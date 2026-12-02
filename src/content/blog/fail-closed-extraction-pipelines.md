@@ -1,6 +1,7 @@
 +++
 title = "Fail-Closed Extraction Pipelines: Offline Fixtures, Strict Schemas, and Standalone Packaging"
 date = 2026-11-26
+updated = 2026-12-02
 description = "How I structure Python web-extraction pipelines so silent DOM drift fails loudly, offline fixture tests run without network access, and standalone packages ship with zero internal dependencies."
 [taxonomies]
 tags = ["Python", "Data Extraction", "Pydantic", "Testing"]
@@ -8,7 +9,7 @@ tags = ["Python", "Data Extraction", "Pydantic", "Testing"]
 
 The most expensive failure mode in a web-extraction pipeline is not a crash. It is a quiet exit `0` after a target site renames a container class, shifts a pagination parameter, or returns an interstitial HTML page with an HTTP `200` status. Downstream tables fill with nulls or empty batches, and nobody notices until a report looks wrong days later.
 
-Two public Python repositories I maintain — [price-drop-monitor](https://github.com/flasheddy/price-drop-monitor) and [event-aggregation-pipeline](https://github.com/flasheddy/event-aggregation-pipeline) — share a small set of design boundaries built to turn silent breakage into loud, deterministic failures.
+The Python extraction pipelines I build share a small set of design boundaries meant to turn silent breakage into loud, deterministic failures. For a public example of these offline-fixture, Pydantic v2, Draft 2020-12 JSON Schema, and exit-code patterns in practice, see [tech-event-radar](https://github.com/flasheddy/tech-event-radar).
 
 ## Separate transport from pure parsing
 
@@ -46,8 +47,8 @@ Parser and end-to-end pipeline tests execute against static, sanitized HTML and 
 This pattern keeps test runs sub-second and repeatable:
 
 - A broken CSS selector or malformed date format is reproduced by saving the new response snapshot as a fixture and writing a failing test first.
-- Multi-source collectors (as in `event-aggregation-pipeline`) can test fault isolation deterministically: one failing adapter logs its error while healthy sources still produce validated output and preserve last-known-good snapshots.
-- Scheduled trackers (as in `price-drop-monitor`) can verify historical state diffs, threshold alerts, and schema validation completely offline via `--offline`.
+- Multi-source collectors can test fault isolation deterministically: one failing adapter logs its error while healthy sources still produce validated output and preserve last-known-good snapshots.
+- Scheduled trackers can verify historical state diffs, threshold alerts, and schema validation completely offline.
 
 ## Explicit exit-code contracts
 

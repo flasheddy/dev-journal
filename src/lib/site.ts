@@ -18,11 +18,6 @@ export const site = {
       external: false,
     },
     {
-      label: 'Dotfiles',
-      href: 'https://github.com/flasheddy/dotfiles',
-      external: true,
-    },
-    {
       label: 'GitHub',
       href: 'https://github.com/flasheddy',
       external: true,
